@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>time and work mock test 21.06.2026</title>
+
+<style>
+body{font-family:Arial;background:#f2f2f2;text-align:center;}
+#box{width:900px;margin:auto;background:white;padding:20px;border-radius:10px;}
+.option{display:block;margin:8px;text-align:left;}
+#timer{font-size:20px;color:red;font-weight:bold;}
+button{padding:10px 20px;margin:10px;}
+</style>
+
+<script>
+
+// API
+const API="https://script.google.com/macros/s/AKfycbz5tC-Lmb00TgTP_MXC_qKiDGNvqNQfv-BCloN8ckbrPzYJqwyEFY4sVBBTSoLX23-1/exec";
+
+// TIMER
+let timeLeft=2400;
+
+let questions=[];
+let answers={};
+let current=0;
+let regNumber="";
+let timerInterval;
+let violation=false;
+
+// QUESTIONS (UNCHANGED)
+let allQuestions = [ 
+ {
+    "q": "Sunder and Subhash are chefs in a hotel. In 15 minutes, Sunder can cut 112 onions and Subhash is 125% as efficient as Sunder. One day, in the hotel 4200 onions were to be cut. If Sunder and Subhash started working together, then in how many hours they can complete the work?",
+    "options": ["4 hours 10 minutes", "4 hours 20 minutes", "4 hours 50 minutes", "4 hours 15 minutes", "None of these"],
+    "answer": "4 hours 10 minutes"
+  },
+  {
+    "q": "A, B and C can do a certain piece of work in 16, 20 and 24 days respectively. They started the work together but after (x – 8) days, A left the job. x days before completion of the work B also left. If the whole work is completed in (x + 5) days, then find the value of x.",
+    "options": ["12", "14", "15", "18", "None of these"],
+    "answer": "None of these"
+  },
+  {
+    "q": "Four friends A, B, C and D are assigned to complete a work. A, C and D together can complete the task in 8 days while A and C together can complete the same work in 72/7 days. If B is 20% more efficient than D, then find the sum of number of days taken by B and C to complete the task individually, if it is given that ratio of efficiency of A and C is 3:4 respectively.",
+    "options": ["56 days", "42 days", "36 days", "48 days", "54 days"],
+    "answer": "48 days"
+  },
+  {
+    "q": "It takes 8 women, each working at the same rate, a total of 20 days to build a room. If 8 women start to build the room on January 1, 2006 and one man per day is added beginning from January 7, 2006, at the end of which day will the room be completed given that each man can work twice as fast as each woman?",
+    "options": ["January 12, 2006", "January 13, 2006", "January 14, 2006", "January 16, 2006", "January 15, 2006"],
+    "answer": "January 13, 2006"
+  },
+  {
+    "q": "A and B together can do a work in 18 days and B and C together can do it in 30 days. All three arrive on the work site and for the first 14 days only B and C work together, then A worked alone for some days and then he left for his home. After A has left B and C complete the remaining work in 18 days with B working on every 1st and 3rd day and C working on every 2nd day. After how many days A left the work site?",
+    "options": ["18 days", "20 days", "6 days", "12 days", "None of these"],
+    "answer": "20 days"
+  },
+  {
+    "q": "Rocky and Monty decided to do a task. They can do the task in z and (z + 10) days respectively. They were paid Rs. 2000 for completing the task in 16 2/3 days. They took help of Jolly and completed the work in time. If Jolly’s share is Rs. 500, find the time taken by Rocky and Monty to complete the task individually.",
+    "options": ["20, 30 days", "30, 40 days", "40, 50 days", "45, 55 days", "None of these"],
+    "answer": "40, 50 days"
+  },
+  {
+    "q": "In a restaurant, the owner planned to do a work in 8 days with 4 machines. But after 2 days, they find that only 40% of the work is done with the machines running for 6 hours a day. If they want to complete the work in the planned time with the machines, how many hours per day must the machines work?",
+    "options": ["4 hours", "5 hours", "6 hours", "3 hours", "7 hours"],
+    "answer": "3 hours"
+  },
+  {
+    "q": "A farmer can sow 80 seeds in an hour. He had 1000 seeds to be sown in 2 days time working 5 hours daily. To accomplish this work he took the help of his wife and both of them started working together to complete the work. Find out how many seeds can be sown by his wife in an hour.",
+    "options": ["30", "25", "24", "28", "20"],
+    "answer": "20"
+  },
+  {
+    "q": "Amit, Bhola and Chandan can do some specific part (and not whole) of work in 6 days, 9 days and 12 days respectively. If they work together for 24 days to complete some additional piece of work, how many days will Bhola and Chandan together take to complete this additional piece of work done by all three of them in 24 days?",
+    "options": ["44 days", "31 2/9 days", "50 days", "44 4/7 days", "42 days"],
+    "answer": "44 4/7 days"
+  },
+  {
+    "q": "24 men get a target of completing a work in 35 days. They started working together and found that after 20 days they just completed 50% of the work. How many more men need to be included so that work finishes in time?",
+    "options": ["8", "10", "12", "11", "15"],
+    "answer": "8"
+  },
+{
+    "q": "Pankaj can do as much work in 4 days as Kamal can do in 6 days, and Kamal can do as much work in 5 days as Ambuj in 8 days. What wages does Ambuj get for a piece of work which Pankaj can do in 70 days, if Ambuj gets Re. 1 for 1 day?",
+    "options": ["Rs. 144", "Rs. 124", "Rs. 168", "Rs. 130", "None of these"],
+    "answer": "Rs. 168"
+  },
+  {
+    "q": "2 employees and 3 trainees together can finish a project in 7 days, 6 employees and 13 trainees together can finish the same project in 2 days. Find the time taken by 4 employees and 4 trainees together to finish the same work.",
+    "options": ["4 days", "5 days", "6 days", "8 days", "None of these"],
+    "answer": "4 days"
+  },
+  {
+    "q": "A work is started by a man and it is assumed that he will finish the work in 11 days if working alone. Each subsequent day a new man joined the work. In how many days the four times the original work will be completed, if after the 8th day from the starting of the work no new man will be further added?",
+    "options": ["11", "10", "9", "8", "None of these"],
+    "answer": "9"
+  },
+  {
+    "q": "20 men, 12 women and 18 boys were given a project of doing 3960 designs of a building in 5 days. The ratio of the number of designs made by them respectively in 1 day is 3 : 2 : 1. If on the 1st day all of them worked, on the 2nd day 4 women and 6 boys went absent and on the 3rd day, 6 men and 10 boys went absent but still the work got finished on the 3rd day. Then find the number of designs designed by them on the 3rd day.",
+    "options": ["1021", "1110", "1621", "1210", "None of these"],
+    "answer": "1110"
+  },
+  {
+    "q": "The work done by a women worker in 10 hours is equal to the work done by a men worker in 8 hours and by a girl worker in 12 hours. If working 12 hours per day 10 men workers can finish a work in 16 days. In how many days will 32 men workers, 32 women workers and 32 girl workers together finish the same work working 8 hours per day?",
+    "options": ["2 1/71 days", "2 2/65 days", "3 3/74 days", "2 2/69 days", "None of these"],
+    "answer": "3 3/74 days"
+  },
+  {
+    "q": "4 Men can complete a piece of work in 58 days. They started the work together but at the end of every 5th day one man leaves the work and in the place of the man, one woman joins the work and the women continue doing the work and finish it despite all the men left in the mid of the work. Find the total number of days they take to complete the work in this manner if the efficiency of one woman is 25% of the efficiency of one man.",
+    "options": ["174.5 days", "194.5 days", "116 days", "174 days", "None of these"],
+    "answer": "194.5 days"
+  },
+  {
+    "q": "3 workers Peroola, Rahul and Prashant can complete a piece of work in 6 days. Peroola takes 15 days less than Rahul to complete the same work. Find in how many days will Prashant complete the whole work alone with 75% of his original efficiency, if Rahul can complete the work alone in 35 days?",
+    "options": ["560/37 days", "499/36 days", "361/17 days", "555/43 days", "None of these"],
+    "answer": "560/37 days"
+  },
+  {
+    "q": "Three persons A, B, and C complete a piece of work in 6 days for which they are paid a sum of Rs. 480. If the efficiency of A, B and C are in ratio 4 : 5 : 7, then find the daily income of B.",
+    "options": ["Rs. 25", "Rs. 30", "Rs. 150", "Rs. 20", "None of these"],
+    "answer": "Rs. 25"
+  },
+  {
+    "q": "Rashmi and Pallavi can make a carpet in 3 days and 12 days more than the time taken if both of them worked together. Find the time in which Rashmi can make the carpet alone.",
+    "options": ["9 days", "6 days", "12 days", "8 days", "None of these"],
+    "answer": "9 days"
+  },
+  {
+    "q": "Three workers Trump, Putin and Jinping are appointed to do a job. They together started the job but Jinping left after 3 days when 37% of the job was done. The remaining job was completed by Trump and Putin in 7 days. The ratio of efficiency of Trump and Putin is 4 : 5. Find the number of days required by the slowest worker to complete the entire job alone.",
+    "options": ["22 days", "20 days", "24 days", "18 days", "30 days"],
+    "answer": "30 days"
+  },
+{
+    "q": "A group of men decided to do a job in 4 days, but 20 men dropped out every day. Find the number of men who initially decided to do the job, if the job was completed in 7 days.",
+    "options": ["70", "110", "140", "120", "None of these"],
+    "answer": "140"
+  },
+  {
+    "q": "Two male workers A and B can complete a piece of work in 20 and 35 hours respectively. A female worker C can complete the whole work alone in H hours with three-fourth of her original efficiency. If all three working together with their usual efficiency can complete the whole work in 6 hours, then find the value of H.",
+    "options": ["460/37 hours", "560/27 hours", "460/17 hours", "560/37 hours", "None of these"],
+    "answer": "560/37 hours"
+  },
+  {
+    "q": "Raj can do a piece of work in 20 days and Rohan can do it in 12 days. On which date will they complete the work, if they work together on prime number dates starting on 29th April?",
+    "options": ["7th May", "17th May", "13th May", "23rd May", "None of these"],
+    "answer": "17th May"
+  },
+  {
+    "q": "To do a certain task Bhuvan would take 3 times as long as Abir and Varun together; and Varun would take 4 times as long as Abir and Bhuvan together. Three of them together can complete the task in 5 days. How much time is taken by Bhuvan and Varun together to complete the task?",
+    "options": ["14 1/2 days", "13 1/3 days", "12 days", "11 1/9 days", "10 1/3 days"],
+    "answer": "11 1/9 days"
+  },
+  {
+    "q": "If 5 men and 5 women work together then they can finish a work in 5 days but if 5 women work alone then they take 40/3 more days than the time required by 5 men. Find efficiency of one woman is how much percentage less than one man?",
+    "options": ["60%", "66.66%", "40%", "62.5%", "None of these"],
+    "answer": "66.66%"
+  },
+  {
+    "q": "A can do 3/5th of work in 15 days. Efficiency of B is 25% more than that of A. Both A and B started working together and left the work after five days. C completed the remaining work in 11 days. Efficiency of C is what percent more/less than that of A?",
+    "options": ["20% less", "25% more", "20% more", "25% less", "33.33% more"],
+    "answer": "25% more"
+  },
+  {
+    "q": "Ramesh and Suresh can complete a piece of work in 25 and 40 days respectively. They started working alternatively starting with Ramesh. After working for a few days, Ganesh also joined with the condition that Ganesh will work only when Ramesh is working. But Suresh left the work three days before completion. If it is known that the efficiency of Ganesh is half that of Ramesh, then after how many days Ganesh joined the work? (Given that the ratio of work done by Ramesh, Suresh and Ganesh is 6 : 3 : 1)",
+    "options": ["10 days", "12 days", "20 days", "15 days", "25 days"],
+    "answer": "20 days"
+  },
+  {
+    "q": "N number of workers with the same efficiency started working on one project. On the second day, N more workers with the same efficiency joined them. On the third day, N more workers joined them. After working for four days, the number of workers started decreasing by N from the next day. It took 7 days to complete the work. How much time will it take if 4N workers worked continuously on that project?",
+    "options": ["3 days", "2 days", "8 days", "4 days", "Can't be determined"],
+    "answer": "4 days"
+  },
+  {
+    "q": "A alone can do half of a work in 35 days. The time taken by B to do one-third of the work is equal to the time taken by A to do one-fourth of the work. Find the number of days A and B together will take to complete the work.",
+    "options": ["35 days", "40 days", "30 days", "60 days", "None of these"],
+    "answer": "30 days"
+  },
+  {
+    "q": "A and B together can complete a piece of work in 30 days but C can destroy the work in 120 days. If B and C work together, then they take 240 days to complete the work. Find the number of days A alone will take to complete the work.",
+    "options": ["36 days", "42 days", "60 days", "48 days", "None of these"],
+    "answer": "48 days"
+  },
+ {
+    "q": "Ram takes 10 hours more to complete a piece of work than Ramya. If they work together, then by what percentage should Ramya decrease her efficiency so both of them complete the work in 20 hours and both of them had completed the piece of work in equal proportion?",
+    "options": ["20%", "25%", "40%", "50%", "Can't be determined"],
+    "answer": "25%"
+  },
+  {
+    "q": "A and B together can complete a piece of work in 12 days but B and C together can complete the same piece of work in 40/3 days. A started the work and worked only for 5 days then C alone completed the remaining work in 100/3 days. Had A worked for 12 days then C would have taken only 24 days to complete the remaining work. The number of days taken by C alone to complete the whole work is how many more than that by B alone to complete the whole work?",
+    "options": ["30 days", "10 days", "25 days", "15 days", "None of these"],
+    "answer": "None of these"
+  },
+  {
+    "q": "The number of days taken by 16 men to complete a piece of work is 2 days less than that by 18 women to complete the same work. If the efficiency of one woman is 20% less than that of one man, then in how many days all 16 men and 18 women together can complete the same work?",
+    "options": ["9 9/19 days", "9 4/17 days", "8 1/17 days", "9 12/19 days", "None of these"],
+    "answer": "9 9/19 days"
+  },
+  {
+    "q": "B takes 4 times as long as A and C together and C takes thrice as long as A and B together to complete the work. If A, B and C together complete the work in 20 days, how long would B alone take to complete the work?",
+    "options": ["110 days", "80 days", "100 days", "90 days", "None of these"],
+    "answer": "100 days"
+  },
+  {
+    "q": "24 men started working on a project and completed 40% of the work in 10 days working 8 hours a day. 24 women also joined the project after 15 days from the start of the project. Find the total number of days taken to complete the whole work if the efficiency of a woman is half that of a man and women also worked 8 hours a day.",
+    "options": ["21 days", "70/3 days", "65/3 days", "23 days", "None of these"],
+    "answer": "65/3 days"
+  },
+  {
+    "q": "A, B and C can do a certain piece of work in 32, 24 and 28 days respectively. They started working together but after x days A left the job and (x + 1) days before completion of the work B also left. Find the value of x² – 2x + 20 if the whole work is completed in 4x – 2 days.",
+    "options": ["23", "28", "35", "44", "None of these"],
+    "answer": "28"
+  },
+  {
+    "q": "A and B can complete a work in 18 days and B and C can complete the same work in 30 days. If B alone can complete 1/3rd of the work in 30 days, in how many days can A and C complete the work?",
+    "options": ["40 days", "30 days", "45 days", "25 days", "None of these"],
+    "answer": "None of these"
+  },
+  {
+    "q": "Three persons A, B and C can complete 11.11%, 5% and 6.66% of a work in one day. In how many days will the work be completed if all three work together?",
+    "options": ["4 14/39 days", "4 11/39 days", "4 16/41 days", "4 13/41 days", "None of these"],
+    "answer": "4 16/41 days"
+  },
+  {
+    "q": "A and C can build a wall in 9 days and 8 days respectively, while B can destroy the whole wall in 10 days. If A works with C on the first day, what is the number of days required to build the wall if A is joined by B and C on alternate days?",
+    "options": ["8 11/85 days", "8 4/85 days", "8 4/89 days", "8 13/89 days", "None of these"],
+    "answer": "8 4/85 days"
+  },
+  {
+    "q": "For a particular work the efficiency of A is 66.67% more than that of B. If both of them working together can complete 88.88% of the work in 10 days, in how many days can B alone complete the work?",
+    "options": ["40", "25", "30", "35", "None of these"],
+    "answer": "30"
+  },
+ {
+    "q": "A, B and C can paint a wall in 10 hrs, 8 hrs and 20 hrs respectively. A and B start painting the left half of the wall and C starts painting only the right half of the wall. After 2 hrs only A paints the left half of the wall while B and C start painting the right half of the wall and thus they complete the work painting only their side of the wall. What is the time difference between the completion of the left and right half of the wall?",
+    "options": ["1 2/7 hrs", "1 9/14 hrs", "1 11/14 hrs", "1 13/14 hrs", "None of these"],
+    "answer": "1 11/14 hrs"
+  },
+  {
+    "q": "The ratio of the number of hours taken by pipes A, B, C and D to empty a container while working individually is 4 : 6 : 5 : 8. Sum of the number of hours taken by them is 230 hours while working individually. If B and C work for the first 5 hours and A and D work for the next 5 hours, again B and C work for the next 5 hours and they continue working in this pattern, then how much portion would be emptied in the first 11 hours given that the container is full initially?",
+    "options": ["12/81", "761/907", "12/17", "163/400", "None of these"],
+    "answer": "163/400"
+  },
+  {
+    "q": "A and B alone can complete a work in 24 and 48 days respectively. 50% of the work is completed by C in 3x days and the remaining work is completed by A and B working together in x days. Find the time taken by B and C to complete the work while working together.",
+    "options": ["16 days", "24 days", "20 days", "18 days", "32 days"],
+    "answer": "24 days"
+  },
+  {
+    "q": "Daily wage of A is 4/5 of the daily wage of B, and daily wage of C is 3/2 of the daily wage of A. If the average daily wage of A, B and C taken together is Rs. 3000, then which of the following is the daily wage of each of them?",
+    "options": [
+      "Rs. 2200, Rs. 2800, Rs. 4000",
+      "Rs. 2400, Rs. 3000, Rs. 3600",
+      "Rs. 2880, Rs. 3600, Rs. 4200",
+      "Rs. 1200, Rs. 1800, Rs. 6000",
+      "None of these"
+    ],
+    "answer": "Rs. 2400, Rs. 3000, Rs. 3600"
+  },
+  {
+    "q": "A can complete a piece of work in 12 days. A, B and C together can complete the work in 6 days. Efficiency of B is 0.5 times the efficiency of A. In how many days can C complete the work alone?",
+    "options": ["10 days", "16 days", "24 days", "12 days", "None of these"],
+    "answer": "24 days"
+  },
+  {
+    "q": "A and B together can complete a piece of work in 12 days, B and C together can complete a piece of work in 16 days, and A and C together can complete a piece of work in 24 days. Find the number of days in which A, B and C together can complete the work.",
+    "options": ["31/5", "32/3", "32/5", "31/3", "None of these"],
+    "answer": "32/3"
+  },
+  {
+    "q": "A can complete a piece of work in 24 days and B can complete the work in 36 days. Efficiency of C is twice the efficiency of A and B together. Find the number of days in which C can complete the work alone.",
+    "options": ["4 1/5 days", "7 1/5 days", "5 1/5 days", "6 1/5 days", "None of these"],
+    "answer": "7 1/5 days"
+  },
+  {
+    "q": "A can complete a piece of work in 36 days. Efficiencies of B and C are 1.5 times and 2 times respectively the efficiency of A. Find the number of days taken by all of them together to complete the work.",
+    "options": ["15 days", "9 days", "12 days", "8 days", "None of these"],
+    "answer": "8 days"
+  },
+  {
+    "q": "P can complete a piece of work in 12 days, Q can complete the same work in 15 days and R can complete the work in 20 days. Doing that work together, they get an amount of Rs. 84,000. Find the sum of shares of P and Q.",
+    "options": ["Rs. 56,000", "Rs. 63,000", "Rs. 42,000", "Rs. 49,000", "None of these"],
+    "answer": "Rs. 63,000"
+  },
+  {
+    "q": "10 men can do a piece of work in 18 days and 15 women can do the same work in 24 days. If the work is started by 5 men and 6 women and they work for 10 days, after that all the remaining work is done by 5 men. How many days in total are required to complete the work?",
+    "options": ["30 days", "20 days", "26 days", "13 days", "None of these"],
+    "answer": "30 days"
+  }
+];
+
+function startTest(){
+
+let reg=document.getElementById("reg").value.trim();
+
+// Allow only 12-digit or 16-digit numbers
+if(!/^\d{12}$|^\d{16}$/.test(reg)){
+    alert("Enter a valid 12-digit or 16-digit Register / Aadhaar Number");
+    return;
+}
+
+regNumber = reg;
+
+// Get attempt count
+let attempts = localStorage.getItem("attempt_"+reg) || 0;
+
+// Maximum 5 attempts
+if(attempts >= 5){
+    alert("Maximum 5 attempts reached");
+    return;
+}
+
+// Increment attempt count
+attempts = parseInt(attempts) + 1;
+localStorage.setItem("attempt_"+reg, attempts);
+
+beginExam();
+}
+
+// BEGIN
+function beginExam(){
+
+questions = shuffle(allQuestions);
+
+document.getElementById("login").style.display="none";
+document.getElementById("test").style.display="block";
+
+enableAntiCheat();
+startTimer();
+loadQuestion();
+}
+
+// SHUFFLE
+function shuffle(arr){
+let a=[...arr];
+for(let i=a.length-1;i>0;i--){
+let j=Math.floor(Math.random()*(i+1));
+[a[i],a[j]]=[a[j],a[i]];
+}
+return a;
+}
+
+// TIMER
+function startTimer(){
+timerInterval=setInterval(()=>{
+timeLeft--;
+
+let min=Math.floor(timeLeft/60);
+let sec=timeLeft%60;
+
+document.getElementById("timer").innerText =
+"Time Left: "+min+"m "+sec+"s";
+
+if(timeLeft<=0){
+submitTest();
+}
+},1000);
+}
+
+// LOAD QUESTION
+function loadQuestion(){
+
+let q=questions[current];
+
+let html="<h3>Question "+(current+1)+" / "+questions.length+"</h3>";
+html+="<p>"+q.q+"</p>";
+
+q.options.forEach(o=>{
+html+=`
+<label class="option">
+<input type="radio" name="opt" value="${o}"> ${o}
+</label>`;
+});
+
+document.getElementById("question").innerHTML=html;
+
+// restore
+if(answers[current]){
+document.querySelectorAll('input[name="opt"]').forEach(r=>{
+if(r.value===answers[current]) r.checked=true;
+});
+}
+}
+
+// NEXT
+function next(){
+
+let opt=document.querySelector('input[name="opt"]:checked');
+
+if(!opt){
+alert("Select answer");
+return;
+}
+
+answers[current]=opt.value;
+current++;
+
+if(current>=questions.length){
+submitTest();
+return;
+}
+
+loadQuestion();
+}
+
+// SCORE
+function calculateScore(){
+
+let score=0;
+
+questions.forEach((q,i)=>{
+if(answers[i]){
+if(answers[i]===q.answer){
+score+=1;
+}else{
+score-=0.25;
+}
+}
+});
+
+return score.toFixed(2);
+}
+
+// ANTI CHEAT
+function enableAntiCheat(){
+
+document.addEventListener("visibilitychange",()=>{
+if(document.hidden){
+violation=true;
+alert("Tab switch detected!");
+submitTest();
+}
+});
+
+document.addEventListener("copy",e=>e.preventDefault());
+document.addEventListener("paste",e=>e.preventDefault());
+document.addEventListener("contextmenu",e=>e.preventDefault());
+
+setInterval(()=>{
+if(window.outerWidth - window.innerWidth > 150){
+violation=true;
+submitTest();
+}
+},1000);
+
+}
+
+// SUBMIT
+function submitTest(){
+
+clearInterval(timerInterval);
+
+let score=calculateScore();
+
+document.body.innerHTML="<h2>Submitting...</h2>";
+
+if(API){
+fetch(API,{
+method:"POST",
+body:JSON.stringify({
+register:regNumber,
+score:score,
+violation:violation,
+answers:JSON.stringify(answers)
+})
+});
+}
+
+setTimeout(()=>{
+document.body.innerHTML=
+"<h2>Submitted</h2><h3>Score: "+score+"</h3>";
+},1000);
+}
+
+</script>
+
+</head>
+
+<body>
+
+<div id="login">
+
+<h2>TIME AND WORK MOCK TEST</h2>
+
+<p>Enter 12-digit or 16-digit Register/Aadhaar Number</p>
+
+<input
+type="text"
+id="reg"
+maxlength="16"
+oninput="this.value=this.value.replace(/[^0-9]/g,'')"
+placeholder="Enter Number">
+
+<br><br>
+
+<button onclick="startTest()">Start Test</button>
+
+</div>
+
+
+<div id="test" style="display:none;">
+
+<div id="timer">Time Left: 40m 0s</div>
+
+<hr>
+
+<div id="question"></div>
+
+<button onclick="next()">Next</button>
+
+</div>
+
+</body>
+</html>
